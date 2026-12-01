@@ -50,6 +50,36 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
     assert_select "article.post-entry", /A thoughtful post/
   end
 
+  test "post content supports formatting and safe hyperlinks" do
+    body = "**bold** *italic* __underlined__ ~~struck~~ [safe link](https://example.com) [unsafe](javascript:alert(1)) <script>alert('x')</script>"
+    post = Post.create!(topic: @topic, user: @author, title: "Formatted post", body: body)
+    sign_in(@author)
+
+    get topic_path(@topic)
+
+    assert_select "textarea[data-markdown-editor]"
+    assert_select "button[data-format=bold]"
+    assert_select "button[data-format=italic]"
+    assert_select "button[data-format=underline]"
+    assert_select "button[data-format=strikethrough]"
+    assert_select "button[data-format=link]"
+    assert_select ".post-body strong", "bold"
+
+    get topic_post_path(@topic, post)
+
+    assert_select ".post-body strong", "bold"
+    assert_select ".post-body em", "italic"
+    assert_select ".post-body u", "underlined"
+    assert_select ".post-body del", "struck"
+    assert_select ".post-body a[href=?]", "https://example.com", text: "safe link"
+    assert_select ".post-body a[href^='javascript:']", 0
+    assert_select ".post-body script", 0
+
+    get user_path(@author)
+
+    assert_select ".post-body strong", "bold"
+  end
+
   test "visitors must sign in before creating content" do
     assert_no_difference("Post.count") do
       post topic_posts_path(@topic), params: { post: { title: "Anonymous post", body: "Post content" } }

@@ -64,6 +64,18 @@
     @apply resize-y;
   }
 
+  .format-toolbar {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .format-toolbar button {
+    @apply border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-100;
+  }
+
+  .post-body {
+    @apply break-words;
+  }
+
   button,
   input[type="submit"] {
     @apply inline-flex cursor-pointer items-center justify-center rounded-md border border-transparent bg-slate-900 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600;

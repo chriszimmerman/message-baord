@@ -10,7 +10,7 @@
         <article class="card post-entry">
           <h3><%= link_to post.title, topic_post_path(post.topic, post) %> by <%= link_to post.user.username, user_path(post.user) %></h3>
           <p>Topic: <%= link_to post.topic.title, topic_path(post.topic) %></p>
-          <%= simple_format(post.body) %>
+          <div class="post-body"><%= format_post_body(post.body) %></div>
           <% if @user.banned? %>
             <p class="banned-label">Author was banned: <%= @user.ban_reason %></p>
           <% end %>

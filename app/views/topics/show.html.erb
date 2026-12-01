@@ -13,8 +13,16 @@
         </div>
         <div class="field">
           <%= form.label :body, "Post content" %>
+          <div class="format-toolbar" role="toolbar" aria-label="Post formatting">
+            <%= button_tag "Bold", type: "button", data: { format: "bold" } %>
+            <%= button_tag "Italic", type: "button", data: { format: "italic" } %>
+            <%= button_tag "Underline", type: "button", data: { format: "underline" } %>
+            <%= button_tag "Strikethrough", type: "button", data: { format: "strikethrough" } %>
+            <%= button_tag "Link", type: "button", data: { format: "link" } %>
+          </div>
           <%= form.text_area :body, required: true, maxlength: 5_000, rows: 5,
-            data: { character_counter: "post-character-count" } %>
+            data: { markdown_editor: true, character_counter: "post-character-count" } %>
+          <p>Use the toolbar or Markdown: **bold**, *italic*, __underline__, ~~strikethrough~~, and [link text](https://example.com).</p>
           <span id="post-character-count" aria-live="polite">0 / 5000</span>
         </div>
         <%= form.submit "Publish post" %>
@@ -32,7 +40,7 @@
       <% @posts.each do |post| %>
         <article class="card post-entry">
           <h3><%= link_to post.title, topic_post_path(@topic, post) %> by <%= link_to post.user.username, user_path(post.user) %></h3>
-          <p><%= simple_format(post.body) %></p>
+          <div class="post-body"><%= format_post_body(post.body) %></div>
           <% if post.user.banned? %>
             <p><span class="banned-label">BANNED</span> — Ban reason: <span class="ban-reason"><%= post.user.ban_reason %></span></p>
           <% end %>

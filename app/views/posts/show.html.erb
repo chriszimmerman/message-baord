@@ -2,7 +2,7 @@
   <p><%= link_to @topic.title, topic_path(@topic) %></p>
   <article class="card">
     <h1><%= @post.title %></h1>
-    <%= simple_format(@post.body) %>
+    <div class="post-body"><%= format_post_body(@post.body) %></div>
     <p>By <%= link_to @post.user.username, user_path(@post.user) %>
       <% if @post.user.banned? %>
         <span class="banned-label">BANNED</span> — Ban reason: <span class="ban-reason"><%= @post.user.ban_reason %></span>
