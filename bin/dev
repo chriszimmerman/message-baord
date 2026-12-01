@@ -1,2 +1,6 @@
 #!/usr/bin/env ruby
+unless system("npm", "run", "build")
+  exit($?.exitstatus || 1)
+end
+
 exec "./bin/rails", "server", *ARGV

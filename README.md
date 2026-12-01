@@ -1,24 +1,26 @@
-# README
+# Message Board
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Rails application with a TypeScript frontend and Tailwind CSS assets compiled by npm.
 
-Things you may want to cover:
+## Requirements
 
-* Ruby version
+- Ruby 3.4.13 (see `.ruby-version`)
+- Node.js 18 or newer and npm
+- SQLite
 
-* System dependencies
+## Setup
 
-* Configuration
+```sh
+bundle install
+npm ci
+bin/rails db:prepare
+```
 
-* Database creation
+`bin/dev` builds the TypeScript and Tailwind assets before starting Rails. Run `npm run typecheck` and `npm run build` to validate frontend changes.
 
-* Database initialization
+## Tests
 
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+```sh
+bin/rails test
+bin/rubocop
+```

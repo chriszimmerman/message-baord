@@ -1,0 +1,16 @@
+{
+  "name": "message-board",
+  "private": true,
+  "scripts": {
+    "build:javascript": "esbuild app/javascript/application.ts --bundle --target=es2022 --outfile=app/assets/builds/message_board.js",
+    "build:css": "tailwindcss -i app/assets/stylesheets/tailwind.input.css -o app/assets/builds/tailwind.css --minify",
+    "build": "npm run build:javascript && npm run build:css",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0"
+  }
+}
