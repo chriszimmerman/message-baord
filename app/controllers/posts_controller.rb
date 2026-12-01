@@ -1,7 +1,11 @@
 class PostsController < ApplicationController
-  before_action :require_authentication, only: :create
-  before_action :require_active_user, only: :create
+  before_action :require_authentication, only: %i[new create]
+  before_action :require_active_user, only: %i[new create]
   before_action :set_topic
+
+  def new
+    @post = @topic.posts.build
+  end
 
   def show
     @post = @topic.posts.includes(:user).find(params[:id])
@@ -14,8 +18,7 @@ class PostsController < ApplicationController
     if @post.save
       redirect_to topic_post_path(@topic, @post), notice: "Post published."
     else
-      @posts = @topic.posts.includes(:user).order(created_at: :desc)
-      render "topics/show", status: :unprocessable_entity
+      render :new, status: :unprocessable_entity
     end
   end
 

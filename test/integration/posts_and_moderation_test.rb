@@ -11,8 +11,15 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
   test "signed-in users can publish posts and comments" do
     sign_in(@author)
     get topic_path(@topic)
+
+    assert_select "a[href=?]", new_topic_post_path(@topic), text: "Create new Post"
+    assert_select "input[name='post[title]']", 0
+    assert_select "textarea[name='post[body]']", 0
+
+    get new_topic_post_path(@topic)
     assert_select "input[name='post[title]']"
     assert_select "textarea[name='post[body]']"
+
     post topic_posts_path(@topic), params: { post: { title: "A thoughtful title", body: "A thoughtful post" } }
 
     assert_redirected_to topic_post_path(@topic, Post.last)
@@ -55,7 +62,7 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
     post = Post.create!(topic: @topic, user: @author, title: "Formatted post", body: body)
     sign_in(@author)
 
-    get topic_path(@topic)
+    get new_topic_post_path(@topic)
 
     assert_select "textarea[data-markdown-editor]"
     assert_select "textarea[data-markdown-preview='post-content-preview']"
@@ -65,6 +72,8 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
     assert_select "button[data-format=underline]"
     assert_select "button[data-format=strikethrough]"
     assert_select "button[data-format=link]"
+
+    get topic_path(@topic)
     assert_select ".post-body.formatted-content strong", "bold"
 
     get topic_post_path(@topic, post)
@@ -117,11 +126,28 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
   end
 
   test "visitors must sign in before creating content" do
+    get new_topic_post_path(@topic)
+    assert_redirected_to login_path
+
     assert_no_difference("Post.count") do
       post topic_posts_path(@topic), params: { post: { title: "Anonymous post", body: "Post content" } }
     end
 
     assert_redirected_to login_path
+  end
+
+  test "invalid posts re-render the dedicated post form" do
+    sign_in(@author)
+
+    assert_no_difference("Post.count") do
+      post topic_posts_path(@topic), params: { post: { title: "", body: "" } }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "h1", "Create new Post"
+    assert_select "input[name='post[title]']"
+    assert_select "textarea[name='post[body]']"
+    assert_select ".error-messages"
   end
 
   test "administrator bans preserve and label posts and profile status" do

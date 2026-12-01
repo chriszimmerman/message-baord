@@ -6,6 +6,5 @@ class TopicsController < ApplicationController
   def show
     @topic = Topic.find(params[:id])
     @posts = @topic.posts.includes(:user).order(created_at: :desc)
-    @post = @topic.posts.build
   end
 end

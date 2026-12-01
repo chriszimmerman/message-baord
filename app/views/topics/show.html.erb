@@ -3,20 +3,7 @@
   <h1><%= @topic.title %></h1>
   <p><%= @topic.description %></p>
   <% if current_user && !current_user.banned? %>
-    <section class="card">
-      <h2>Start a post</h2>
-      <%= render "shared/errors", record: @post %>
-      <%= form_with model: @post, url: topic_posts_path(@topic) do |form| %>
-        <div class="field">
-          <%= form.label :title, "Post title" %>
-          <%= form.text_field :title, required: true, maxlength: 200 %>
-        </div>
-        <%= render "shared/formatted_text_editor", form: form, field_label: "Post content",
-          max_length: 5_000, rows: 5, preview_id: "post-content-preview",
-          preview_label: "post", counter_id: "post-character-count" %>
-        <%= form.submit "Publish post" %>
-      <% end %>
-    </section>
+    <p><%= link_to "Create new Post", new_topic_post_path(@topic), class: "button-link" %></p>
   <% elsif current_user&.banned? %>
     <p class="banned-label">Your account is banned: <%= current_user.ban_reason %></p>
   <% else %>

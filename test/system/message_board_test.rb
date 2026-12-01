@@ -28,6 +28,7 @@ class MessageBoardTest < ApplicationSystemTestCase
     click_on "Log out"
     sign_in(User.find_by!(username: "board_member"))
     click_on "Introductions"
+    click_on "Create new Post"
     fill_in "Post title", with: "A member introduction"
     fill_in "Post content", with: "A post from a new member"
     click_on "Publish post"
