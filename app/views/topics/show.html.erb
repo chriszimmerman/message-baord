@@ -24,17 +24,17 @@
 
   <h2>Posts</h2>
   <% if @posts.any? %>
-    <% @posts.each do |post| %>
-      <article class="card">
-        <h3><%= link_to post.body.truncate(80), topic_post_path(@topic, post) %></h3>
-        <p><%= simple_format(post.body) %></p>
-        <p>By <%= link_to post.user.username, user_path(post.user) %>
+    <div class="post-list">
+      <% @posts.each do |post| %>
+        <article class="card post-entry">
+          <h3><%= link_to post.body.truncate(80), topic_post_path(@topic, post) %> by <%= link_to post.user.username, user_path(post.user) %></h3>
+          <p><%= simple_format(post.body) %></p>
           <% if post.user.banned? %>
-            <span class="banned-label">BANNED</span> — Ban reason: <span class="ban-reason"><%= post.user.ban_reason %></span>
+            <p><span class="banned-label">BANNED</span> — Ban reason: <span class="ban-reason"><%= post.user.ban_reason %></span></p>
           <% end %>
-        </p>
-      </article>
-    <% end %>
+        </article>
+      <% end %>
+    </div>
   <% else %>
     <p>No posts yet.</p>
   <% end %>

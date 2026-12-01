@@ -25,6 +25,20 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
     assert_redirected_to topic_post_path(@topic, post, anchor: "comments")
   end
 
+  test "topic post listings show linked titles alongside their authors" do
+    first_post = Post.create!(topic: @topic, user: @author, body: "A thoughtful post")
+    second_post = Post.create!(topic: @topic, user: @commenter, body: "Another thoughtful post")
+
+    get topic_path(@topic)
+
+    assert_response :success
+    assert_select ".post-list > article.post-entry", 2
+    assert_select "article.post-entry h3 a[href=?]", topic_post_path(@topic, first_post), text: first_post.body
+    assert_select "article.post-entry h3 a[href=?]", topic_post_path(@topic, second_post), text: second_post.body
+    assert_select "article.post-entry h3 a[href=?]", user_path(@author), text: @author.username
+    assert_select "article.post-entry h3 a[href=?]", user_path(@commenter), text: @commenter.username
+  end
+
   test "visitors must sign in before creating content" do
     assert_no_difference("Post.count") do
       post topic_posts_path(@topic), params: { post: { body: "Anonymous post" } }
