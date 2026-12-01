@@ -27,4 +27,15 @@ class UserTest < ActiveSupport::TestCase
     assert_includes duplicate.errors.attribute_names, :username
     assert_includes duplicate.errors.attribute_names, :email
   end
+
+  test "banning requires a reason and records the ban time" do
+    user = User.create!(username: "member", email: "member@example.com", password: "password123")
+
+    assert_raises(ActiveRecord::RecordInvalid) { user.ban!("") }
+    user.ban!("Repeated harassment")
+
+    assert user.banned?
+    assert_equal "Repeated harassment", user.ban_reason
+    assert_not_nil user.banned_at
+  end
 end

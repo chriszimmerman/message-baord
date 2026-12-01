@@ -1,4 +1,5 @@
 class Topic < ApplicationRecord
+  has_many :posts, dependent: :restrict_with_error
   before_validation :normalize_title
 
   validates :title, presence: true, length: { in: 3..80 }, uniqueness: { case_sensitive: false }

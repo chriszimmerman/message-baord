@@ -2,5 +2,40 @@
   <p><%= link_to "All topics", topics_path %></p>
   <h1><%= @topic.title %></h1>
   <p><%= @topic.description %></p>
-  <p>Posts in this topic will appear here.</p>
+  <% if current_user && !current_user.banned? %>
+    <section class="card">
+      <h2>Start a post</h2>
+      <%= render "shared/errors", record: @post %>
+      <%= form_with model: @post, url: topic_posts_path(@topic) do |form| %>
+        <div class="field">
+          <%= form.label :body, "Your post" %>
+          <%= form.text_area :body, required: true, maxlength: 5_000, rows: 5,
+            data: { character_counter: "post-character-count" } %>
+          <span id="post-character-count" aria-live="polite">0 / 5000</span>
+        </div>
+        <%= form.submit "Publish post" %>
+      <% end %>
+    </section>
+  <% elsif current_user&.banned? %>
+    <p class="banned-label">Your account is banned: <%= current_user.ban_reason %></p>
+  <% else %>
+    <p><%= link_to "Log in to create a post", login_path %>.</p>
+  <% end %>
+
+  <h2>Posts</h2>
+  <% if @posts.any? %>
+    <% @posts.each do |post| %>
+      <article class="card">
+        <h3><%= link_to post.body.truncate(80), topic_post_path(@topic, post) %></h3>
+        <p><%= simple_format(post.body) %></p>
+        <p>By <%= link_to post.user.username, user_path(post.user) %>
+          <% if post.user.banned? %>
+            <span class="banned-label">BANNED</span> — Ban reason: <span class="ban-reason"><%= post.user.ban_reason %></span>
+          <% end %>
+        </p>
+      </article>
+    <% end %>
+  <% else %>
+    <p>No posts yet.</p>
+  <% end %>
 </main>

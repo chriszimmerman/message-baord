@@ -20,7 +20,7 @@ Build a Rails message board with a TypeScript-enhanced frontend, secure account 
 - Seed a default General topic through an idempotent data migration.
 - Test topic validation, public listing, admin operations, and denied access for non-admins.
 
-### 3. Posts, comments, profiles, and moderation
+### 3. Posts, comments, profiles, and moderation — complete
 
 - Add topic posts and post comments, limited to signed-in, non-banned users.
 - Add public user profile pages and administrator ban forms requiring a reason.

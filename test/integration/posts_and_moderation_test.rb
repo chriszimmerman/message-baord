@@ -1,0 +1,107 @@
+require "test_helper"
+
+class PostsAndModerationTest < ActionDispatch::IntegrationTest
+  setup do
+    @topic = Topic.create!(title: "Community")
+    @author = User.create!(username: "author", email: "author@example.com", password: "password123")
+    @commenter = User.create!(username: "commenter", email: "commenter@example.com", password: "password123")
+    @admin = User.create!(username: "moderator", email: "moderator@example.com", password: "password123", admin: true)
+  end
+
+  test "signed-in users can publish posts and comments" do
+    sign_in(@author)
+    post topic_posts_path(@topic), params: { post: { body: "A thoughtful post" } }
+
+    assert_redirected_to topic_post_path(@topic, Post.last)
+    post = Post.last
+    assert_equal @author, post.user
+    follow_redirect!
+    assert_select "article.card", /A thoughtful post/
+
+    sign_in(@commenter)
+    assert_difference("Comment.count", 1) do
+      post topic_post_comments_path(@topic, post), params: { comment: { body: "A helpful reply" } }
+    end
+    assert_redirected_to topic_post_path(@topic, post, anchor: "comments")
+  end
+
+  test "visitors must sign in before creating content" do
+    assert_no_difference("Post.count") do
+      post topic_posts_path(@topic), params: { post: { body: "Anonymous post" } }
+    end
+
+    assert_redirected_to login_path
+  end
+
+  test "administrator bans preserve and label posts and profile status" do
+    post = Post.create!(topic: @topic, user: @author, body: "A post before the ban")
+    sign_in(@admin)
+
+    get admin_users_path
+    assert_response :success
+    assert_select "textarea[name=reason]"
+    post ban_admin_user_path(@author.id), params: { reason: "Repeated harassment" }
+
+    assert_redirected_to admin_users_path
+    assert_equal 1, @author.posts.count
+    assert @author.reload.banned?
+
+    get topic_path(@topic)
+    assert_select ".banned-label", /BANNED/
+    assert_select ".ban-reason", "Repeated harassment"
+
+    get user_path(@author)
+    assert_select "h1", "author's profile"
+    assert_select ".banned-label", /This user is banned. Reason: Repeated harassment/
+    assert_select "a[href=?]", topic_post_path(@topic, post)
+  end
+
+  test "banned users cannot publish posts or comments" do
+    existing_post = Post.create!(topic: @topic, user: @commenter, body: "Existing content")
+    @author.ban!("Repeated harassment")
+    sign_in(@author)
+
+    assert_no_difference("Post.count") do
+      post topic_posts_path(@topic), params: { post: { body: "New post" } }
+    end
+    assert_redirected_to user_path(@author)
+
+    assert_no_difference("Comment.count") do
+      post topic_post_comments_path(@topic, existing_post), params: { comment: { body: "New comment" } }
+    end
+    assert_redirected_to user_path(@author)
+  end
+
+  test "non-admins cannot ban users and a ban reason is required" do
+    sign_in(@author)
+    post ban_admin_user_path(@commenter.id), params: { reason: "" }
+    assert_redirected_to root_path
+    assert_not @commenter.reload.banned?
+
+    sign_in(@admin)
+    post ban_admin_user_path(@commenter.id), params: { reason: " " }
+    assert_redirected_to admin_users_path
+    assert_not @commenter.reload.banned?
+
+    post ban_admin_user_path(@commenter.id), params: { reason: "x" * 501 }
+    assert_redirected_to admin_users_path
+    assert_not @commenter.reload.banned?
+  end
+
+  test "topics containing posts cannot be deleted" do
+    Post.create!(topic: @topic, user: @author, body: "Keep this post")
+    sign_in(@admin)
+
+    assert_no_difference("Topic.count") do
+      delete admin_topic_path(@topic)
+    end
+    assert_redirected_to admin_topics_path
+    assert Topic.exists?(@topic.id)
+  end
+
+  private
+
+  def sign_in(user)
+    post login_path, params: { email: user.email, password: "password123" }
+  end
+end

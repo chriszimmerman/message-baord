@@ -33,7 +33,9 @@
           <span><%= current_user.username %></span>
           <% if current_user.admin? %>
             <%= link_to "Manage topics", admin_topics_path %>
+            <%= link_to "Manage users", admin_users_path %>
           <% end %>
+          <%= link_to "My profile", user_path(current_user) %>
           <%= button_to "Log out", logout_path, method: :delete %>
         <% else %>
           <%= link_to "Log in", login_path %>

@@ -6,9 +6,17 @@ Rails.application.routes.draw do
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy", as: :logout
 
-  resources :topics, only: %i[index show]
+  resources :topics, only: %i[index show] do
+    resources :posts, only: %i[create show] do
+      resources :comments, only: :create
+    end
+  end
+  resources :users, only: :show, param: :username
   namespace :admin do
     resources :topics, only: %i[index create destroy]
+    resources :users, only: :index do
+      post :ban, on: :member
+    end
   end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

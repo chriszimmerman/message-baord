@@ -1,0 +1,22 @@
+<main class="page-shell">
+  <h1>Manage users</h1>
+  <% @users.each do |user| %>
+    <article class="card">
+      <h2><%= link_to user.username, user_path(user) %></h2>
+      <p><%= user.email %></p>
+      <% if user.admin? %>
+        <p>Administrator accounts cannot be banned.</p>
+      <% elsif user.banned? %>
+        <p class="banned-label">Banned: <%= user.ban_reason %></p>
+      <% else %>
+        <%= form_with url: ban_admin_user_path(user.id), method: :post do |form| %>
+          <div class="field">
+            <%= form.label :reason, "Reason for banning #{user.username}" %>
+            <%= form.text_area :reason, required: true, maxlength: 500, rows: 2 %>
+          </div>
+          <%= form.submit "Ban user" %>
+        <% end %>
+      <% end %>
+    </article>
+  <% end %>
+</main>

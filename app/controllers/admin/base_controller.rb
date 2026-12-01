@@ -5,7 +5,7 @@ class Admin::BaseController < ApplicationController
   private
 
   def require_admin
-    return if current_user&.admin?
+    return if current_user&.admin? && !current_user.banned?
 
     redirect_to root_path, alert: "Administrator access is required."
   end

@@ -1,0 +1,46 @@
+<main class="page-shell">
+  <p><%= link_to @topic.title, topic_path(@topic) %></p>
+  <article class="card">
+    <h1>Post</h1>
+    <%= simple_format(@post.body) %>
+    <p>By <%= link_to @post.user.username, user_path(@post.user) %>
+      <% if @post.user.banned? %>
+        <span class="banned-label">BANNED</span> — Ban reason: <span class="ban-reason"><%= @post.user.ban_reason %></span>
+      <% end %>
+    </p>
+  </article>
+
+  <section id="comments">
+    <h2>Comments</h2>
+    <% @comments.each do |comment| %>
+      <article class="card">
+        <%= simple_format(comment.body) %>
+        <p>By <%= link_to comment.user.username, user_path(comment.user) %>
+          <% if comment.user.banned? %>
+            <span class="banned-label">BANNED</span> — Ban reason: <span class="ban-reason"><%= comment.user.ban_reason %></span>
+          <% end %>
+        </p>
+      </article>
+    <% end %>
+  </section>
+
+  <% if current_user && !current_user.banned? %>
+    <section class="card">
+      <h2>Add a comment</h2>
+      <%= render "shared/errors", record: @comment %>
+      <%= form_with model: @comment, url: topic_post_comments_path(@topic, @post) do |form| %>
+        <div class="field">
+          <%= form.label :body, "Your comment" %>
+          <%= form.text_area :body, required: true, maxlength: 2_000, rows: 4,
+            data: { character_counter: "comment-character-count" } %>
+          <span id="comment-character-count" aria-live="polite">0 / 2000</span>
+        </div>
+        <%= form.submit "Add comment" %>
+      <% end %>
+    </section>
+  <% elsif current_user&.banned? %>
+    <p class="banned-label">Your account is banned: <%= current_user.ban_reason %></p>
+  <% else %>
+    <p><%= link_to "Log in to comment", login_path %>.</p>
+  <% end %>
+</main>

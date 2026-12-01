@@ -1,0 +1,21 @@
+<main class="page-shell">
+  <h1><%= @user.username %>'s profile</h1>
+  <% if @user.banned? %>
+    <p class="banned-label">This user is banned. Reason: <%= @user.ban_reason %></p>
+  <% end %>
+  <h2>Posts</h2>
+  <% if @posts.any? %>
+    <% @posts.each do |post| %>
+      <article class="card">
+        <h3><%= link_to post.body.truncate(80), topic_post_path(post.topic, post) %></h3>
+        <p>Topic: <%= link_to post.topic.title, topic_path(post.topic) %></p>
+        <%= simple_format(post.body) %>
+        <% if @user.banned? %>
+          <p class="banned-label">Author was banned: <%= @user.ban_reason %></p>
+        <% end %>
+      </article>
+    <% end %>
+  <% else %>
+    <p>This user has not posted yet.</p>
+  <% end %>
+</main>

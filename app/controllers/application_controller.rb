@@ -18,4 +18,10 @@ class ApplicationController < ActionController::Base
 
     redirect_to login_path, alert: "Please log in to continue."
   end
+
+  def require_active_user
+    return unless current_user&.banned?
+
+    redirect_to user_path(current_user), alert: "Your account is banned: #{current_user.ban_reason}"
+  end
 end
