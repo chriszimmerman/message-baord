@@ -3,4 +3,8 @@ unless system("npm", "run", "build")
   exit($?.exitstatus || 1)
 end
 
+# Propshaft uses the precompiled manifest until it is removed in development.
+manifest = File.expand_path("../public/assets/.manifest.json", __dir__)
+File.delete(manifest) if File.file?(manifest)
+
 exec "./bin/rails", "server", *ARGV

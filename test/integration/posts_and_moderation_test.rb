@@ -82,6 +82,18 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
     assert_select ".post-body strong", "bold"
   end
 
+  test "loaded frontend bundle includes live preview and formatting controls" do
+    sign_in(@author)
+    get topic_path(@topic)
+
+    bundle_path = css_select('script[src*="message_board"]').first["src"]
+    get bundle_path
+
+    assert_response :success
+    assert_includes response.body, "renderMarkdownPreview"
+    assert_includes response.body, "formatSelection"
+  end
+
   test "visitors must sign in before creating content" do
     assert_no_difference("Post.count") do
       post topic_posts_path(@topic), params: { post: { title: "Anonymous post", body: "Post content" } }
