@@ -17,7 +17,7 @@ Build a Rails message board with a TypeScript-enhanced frontend, secure account 
 
 - Add topics and an admin-only topic management area for creation and deletion.
 - Add an environment-configured initial administrator seed path and setup guidance.
-- Seed a default General topic through an idempotent data migration.
+- Seed a default General topic through an idempotent data migration and retain it after schema-based setup.
 - Test topic validation, public listing, admin operations, and denied access for non-admins.
 
 ### 3. Posts, comments, profiles, and moderation — complete

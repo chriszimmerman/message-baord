@@ -9,6 +9,11 @@
 #   end
 
 # Set ADMIN_EMAIL and ADMIN_PASSWORD to create or update the initial administrator.
+Topic.where("lower(title) = ?", "general").first_or_create!(
+  title: "General",
+  description: "Open discussion for any topic."
+)
+
 admin_email = ENV["ADMIN_EMAIL"].to_s.strip.downcase
 admin_password = ENV["ADMIN_PASSWORD"].to_s
 

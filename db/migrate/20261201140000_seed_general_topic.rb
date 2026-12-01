@@ -10,6 +10,6 @@ class SeedGeneralTopic < ActiveRecord::Migration[8.1]
   end
 
   def down
-    raise ActiveRecord::IrreversibleMigration, "The General topic may contain user-created posts."
+    # Keep the topic on rollback because it may contain user-created posts.
   end
 end

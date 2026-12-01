@@ -18,6 +18,17 @@ class TopicTest < ActiveSupport::TestCase
     assert_equal "Custom description", existing_topic.reload.description
     assert_equal 1, Topic.where("lower(title) = 'general'").count
   end
+
+  test "seeds add the General topic after a schema load" do
+    Topic.where("lower(title) = 'general'").delete_all
+
+    with_admin_seed_variables_cleared do
+      load Rails.root.join("db/seeds.rb")
+    end
+
+    assert_equal "Open discussion for any topic.", Topic.find_by!(title: "General").description
+  end
+
   test "trims and validates topic titles" do
     topic = Topic.create!(title: "  General Discussion  ", description: "Talk about anything.")
 
@@ -33,5 +44,14 @@ class TopicTest < ActiveSupport::TestCase
     assert_not long_description.valid?
     assert_includes duplicate.errors.attribute_names, :title
     assert_includes long_description.errors.attribute_names, :description
+  end
+
+  private
+
+  def with_admin_seed_variables_cleared
+    admin_variables = %w[ADMIN_EMAIL ADMIN_PASSWORD ADMIN_USERNAME].index_with { |key| ENV.delete(key) }
+    yield
+  ensure
+    admin_variables&.each { |key, value| ENV[key] = value if value }
   end
 end
