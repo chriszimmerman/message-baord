@@ -20,7 +20,7 @@ bin/rails db:prepare
 
 ## Initial administrator
 
-Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the initial administrator with `bin/rails db:seed`. `ADMIN_USERNAME` is optional and defaults to `admin`. Passwords must be at least eight characters; provide the credentials through a secret store in deployed environments.
+The database migration creates a default `General` topic unless one already exists. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the initial administrator with `bin/rails db:seed`. `ADMIN_USERNAME` is optional and defaults to `admin`. Passwords must be at least eight characters; provide the credentials through a secret store in deployed environments.
 
 ## Tests
 

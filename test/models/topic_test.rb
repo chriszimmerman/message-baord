@@ -1,6 +1,23 @@
 require "test_helper"
+require_relative "../../db/migrate/20261201140000_seed_general_topic"
 
 class TopicTest < ActiveSupport::TestCase
+  test "database migration seeds the General topic" do
+    Topic.where("lower(title) = 'general'").delete_all
+    SeedGeneralTopic.new.up
+    topic = Topic.find_by!(title: "General")
+
+    assert_equal "Open discussion for any topic.", topic.description
+  end
+
+  test "database migration preserves an existing General topic" do
+    Topic.where("lower(title) = 'general'").delete_all
+    existing_topic = Topic.create!(title: "General", description: "Custom description")
+    SeedGeneralTopic.new.up
+
+    assert_equal "Custom description", existing_topic.reload.description
+    assert_equal 1, Topic.where("lower(title) = 'general'").count
+  end
   test "trims and validates topic titles" do
     topic = Topic.create!(title: "  General Discussion  ", description: "Talk about anything.")
 

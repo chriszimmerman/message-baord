@@ -13,7 +13,7 @@ Build a Rails message board with a TypeScript-enhanced frontend, secure account 
 - Add model and integration tests for account validation and authentication.
 - Verify Rails tests, Ruby lint, and TypeScript typecheck/build.
 
-### 2. Topics and administrator access
+### 2. Topics and administrator access — complete
 
 - Add topics and an admin-only topic management area for creation and deletion.
 - Add an environment-configured initial administrator seed path and setup guidance.
