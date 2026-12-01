@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  root "home#index"
+  root "topics#index"
   get "sign_up", to: "registrations#new", as: :new_registration
   post "sign_up", to: "registrations#create", as: :registration
   get "login", to: "sessions#new", as: :login

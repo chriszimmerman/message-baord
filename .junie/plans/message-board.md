@@ -27,7 +27,7 @@ Build a Rails message board with a TypeScript-enhanced frontend, secure account 
 - Preserve existing posts/comments and visibly label content by banned authors, including the ban reason.
 - Test authorization, moderation, retained content, and profile behavior.
 
-### 4. End-to-end coverage, CI, and handoff
+### 4. End-to-end coverage, CI, and handoff — complete
 
 - Add an end-to-end system flow covering registration, topics, posting/commenting, moderation, and profiles.
 - Extend GitHub Actions to typecheck and build TypeScript alongside existing security, lint, and Rails test jobs.
