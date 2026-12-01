@@ -2,7 +2,7 @@
   <p><%= link_to @topic.title, topic_path(@topic) %></p>
   <article class="card">
     <h1><%= @post.title %></h1>
-    <div class="post-body"><%= format_post_body(@post.body) %></div>
+    <div class="post-body formatted-content"><%= format_post_body(@post.body) %></div>
     <p>By <%= link_to @post.user.username, user_path(@post.user) %>
       <% if @post.user.banned? %>
         <span class="banned-label">BANNED</span> — Ban reason: <span class="ban-reason"><%= @post.user.ban_reason %></span>
@@ -14,7 +14,7 @@
     <h2>Comments</h2>
     <% @comments.each do |comment| %>
       <article class="card">
-        <%= simple_format(comment.body) %>
+        <div class="comment-body formatted-content"><%= format_post_body(comment.body) %></div>
         <p>By <%= link_to comment.user.username, user_path(comment.user) %>
           <% if comment.user.banned? %>
             <span class="banned-label">BANNED</span> — Ban reason: <span class="ban-reason"><%= comment.user.ban_reason %></span>
@@ -29,12 +29,9 @@
       <h2>Add a comment</h2>
       <%= render "shared/errors", record: @comment %>
       <%= form_with model: @comment, url: topic_post_comments_path(@topic, @post) do |form| %>
-        <div class="field">
-          <%= form.label :body, "Your comment" %>
-          <%= form.text_area :body, required: true, maxlength: 2_000, rows: 4,
-            data: { character_counter: "comment-character-count" } %>
-          <span id="comment-character-count" aria-live="polite">0 / 2000</span>
-        </div>
+        <%= render "shared/formatted_text_editor", form: form, field_label: "Your comment",
+          max_length: 2_000, rows: 4, preview_id: "comment-content-preview",
+          preview_label: "comment", counter_id: "comment-character-count" %>
         <%= form.submit "Add comment" %>
       <% end %>
     </section>

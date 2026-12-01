@@ -76,6 +76,26 @@
     @apply break-words;
   }
 
+  .formatted-content strong {
+    @apply font-bold;
+  }
+
+  .formatted-content em {
+    @apply italic;
+  }
+
+  .formatted-content u {
+    @apply underline decoration-current;
+  }
+
+  .formatted-content del {
+    @apply line-through;
+  }
+
+  .formatted-content a {
+    @apply text-blue-700 underline decoration-current;
+  }
+
   .post-preview {
     @apply rounded-md border border-slate-200 bg-slate-50 p-3;
   }

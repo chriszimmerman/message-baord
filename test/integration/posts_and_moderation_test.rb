@@ -65,11 +65,11 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
     assert_select "button[data-format=underline]"
     assert_select "button[data-format=strikethrough]"
     assert_select "button[data-format=link]"
-    assert_select ".post-body strong", "bold"
+    assert_select ".post-body.formatted-content strong", "bold"
 
     get topic_post_path(@topic, post)
 
-    assert_select ".post-body strong", "bold"
+    assert_select ".post-body.formatted-content strong", "bold"
     assert_select ".post-body em", "italic"
     assert_select ".post-body u", "underlined"
     assert_select ".post-body del", "struck"
@@ -79,7 +79,29 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
 
     get user_path(@author)
 
-    assert_select ".post-body strong", "bold"
+    assert_select ".post-body.formatted-content strong", "bold"
+  end
+
+  test "comments support formatted content and use the shared formatting editor" do
+    post = Post.create!(topic: @topic, user: @author, title: "Formatted post", body: "Post body")
+    Comment.create!(post: post, user: @commenter,
+      body: "**bold comment** *italic comment* __underlined comment__ ~~struck comment~~ [safe link](https://example.com)")
+    sign_in(@author)
+
+    get topic_post_path(@topic, post)
+
+    assert_select "textarea[data-markdown-editor][data-markdown-preview='comment-content-preview']"
+    assert_select "button[data-format=bold]"
+    assert_select "button[data-format=italic]"
+    assert_select "button[data-format=underline]"
+    assert_select "button[data-format=strikethrough]"
+    assert_select "button[data-format=link]"
+    assert_select "#comment-content-preview[aria-label='Formatted comment preview']"
+    assert_select ".comment-body.formatted-content strong", "bold comment"
+    assert_select ".comment-body.formatted-content em", "italic comment"
+    assert_select ".comment-body.formatted-content u", "underlined comment"
+    assert_select ".comment-body.formatted-content del", "struck comment"
+    assert_select ".comment-body.formatted-content a[href=?]", "https://example.com", text: "safe link"
   end
 
   test "loaded frontend bundle includes live preview and formatting controls" do

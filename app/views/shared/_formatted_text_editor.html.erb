@@ -1,0 +1,19 @@
+<div class="field">
+  <%= form.label :body, field_label %>
+  <div class="format-toolbar" role="toolbar" aria-label="<%= field_label %> formatting">
+    <%= button_tag "Bold", type: "button", data: { format: "bold" } %>
+    <%= button_tag "Italic", type: "button", data: { format: "italic" } %>
+    <%= button_tag "Underline", type: "button", data: { format: "underline" } %>
+    <%= button_tag "Strikethrough", type: "button", data: { format: "strikethrough" } %>
+    <%= button_tag "Link", type: "button", data: { format: "link" } %>
+  </div>
+  <%= form.text_area :body, required: true, maxlength: max_length, rows: rows,
+    data: { markdown_editor: true, markdown_preview: preview_id,
+      character_counter: counter_id } %>
+  <div class="post-preview">
+    <h3>Live preview</h3>
+    <div id="<%= preview_id %>" class="post-body formatted-content" aria-label="Formatted <%= preview_label %> preview"></div>
+  </div>
+  <p>Use the toolbar or Markdown: **bold**, *italic*, __underline__, ~~strikethrough~~, and [link text](https://example.com).</p>
+  <span id="<%= counter_id %>" aria-live="polite">0 / <%= max_length %></span>
+</div>
