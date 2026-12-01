@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
-  # Define your routes here
+  root "home#index"
+  get "sign_up", to: "registrations#new", as: :new_registration
+  post "sign_up", to: "registrations#create", as: :registration
+  get "login", to: "sessions#new", as: :login
+  post "login", to: "sessions#create"
+  delete "logout", to: "sessions#destroy", as: :logout
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.

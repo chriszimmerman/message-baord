@@ -26,6 +26,21 @@
   </head>
 
   <body>
+    <header class="site-header">
+      <%= link_to "Message Board", root_path, class: "brand" %>
+      <nav aria-label="Main navigation">
+        <% if current_user %>
+          <span><%= current_user.username %></span>
+          <%= button_to "Log out", logout_path, method: :delete %>
+        <% else %>
+          <%= link_to "Log in", login_path %>
+          <%= link_to "Sign up", new_registration_path %>
+        <% end %>
+      </nav>
+    </header>
+    <% flash.each do |type, message| %>
+      <div class="flash <%= type %>" role="status"><%= message %></div>
+    <% end %>
     <%= yield %>
   </body>
 </html>
