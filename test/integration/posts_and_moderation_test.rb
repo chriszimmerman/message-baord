@@ -58,6 +58,8 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
     get topic_path(@topic)
 
     assert_select "textarea[data-markdown-editor]"
+    assert_select "textarea[data-markdown-preview='post-content-preview']"
+    assert_select "#post-content-preview[aria-label='Formatted post preview']"
     assert_select "button[data-format=bold]"
     assert_select "button[data-format=italic]"
     assert_select "button[data-format=underline]"

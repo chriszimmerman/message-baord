@@ -3,6 +3,71 @@ function updateCharacterCounter(field: HTMLTextAreaElement): void {
   if (counter) counter.textContent = `${field.value.length} / ${field.maxLength}`;
 }
 
+function renderMarkdownPreview(field: HTMLTextAreaElement): void {
+  const preview = document.getElementById(field.dataset.markdownPreview ?? "");
+  if (!preview) return;
+
+  preview.replaceChildren();
+  if (!field.value) {
+    preview.textContent = "Formatted preview appears here as you type.";
+    return;
+  }
+
+  const tokens = /\*\*([^*\n]+)\*\*|(?<!\*)\*([^*\n]+)\*(?!\*)|__([^_\n]+)__|~~([^~\n]+)~~|\[([^\]\n]+)\]\(([^)\s]+)\)|(\r\n?|\n)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = tokens.exec(field.value)) !== null) {
+    if (match.index > lastIndex) {
+      preview.append(document.createTextNode(field.value.slice(lastIndex, match.index)));
+    }
+
+    let tag: keyof HTMLElementTagNameMap | null = null;
+    let text = "";
+    if (match[1]) {
+      tag = "strong";
+      text = match[1];
+    } else if (match[2]) {
+      tag = "em";
+      text = match[2];
+    } else if (match[3]) {
+      tag = "u";
+      text = match[3];
+    } else if (match[4]) {
+      tag = "del";
+      text = match[4];
+    } else if (match[5] && match[6]) {
+      try {
+        const url = new URL(match[6]);
+        if (["http:", "https:"].includes(url.protocol) && url.hostname) {
+          const link = document.createElement("a");
+          link.href = url.href;
+          link.rel = "nofollow noopener";
+          link.textContent = match[5];
+          preview.append(link);
+        } else {
+          preview.append(document.createTextNode(match[0]));
+        }
+      } catch {
+        preview.append(document.createTextNode(match[0]));
+      }
+    } else if (match[7]) {
+      preview.append(document.createElement("br"));
+    }
+
+    if (tag) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      preview.append(element);
+    }
+    lastIndex = tokens.lastIndex;
+  }
+
+  if (lastIndex < field.value.length) {
+    preview.append(document.createTextNode(field.value.slice(lastIndex)));
+  }
+}
+
 function formatSelection(field: HTMLTextAreaElement, format: string): void {
   const start = field.selectionStart;
   const end = field.selectionEnd;
@@ -34,11 +99,12 @@ function formatSelection(field: HTMLTextAreaElement, format: string): void {
 }
 
 document.querySelectorAll<HTMLTextAreaElement>("textarea[data-character-counter]").forEach(updateCharacterCounter);
+document.querySelectorAll<HTMLTextAreaElement>("textarea[data-markdown-editor]").forEach(renderMarkdownPreview);
 
 document.addEventListener("input", (event: Event) => {
-  if (event.target instanceof HTMLTextAreaElement && event.target.matches("[data-character-counter]")) {
-    updateCharacterCounter(event.target);
-  }
+  if (!(event.target instanceof HTMLTextAreaElement)) return;
+  if (event.target.matches("[data-character-counter]")) updateCharacterCounter(event.target);
+  if (event.target.matches("[data-markdown-editor]")) renderMarkdownPreview(event.target);
 });
 
 document.addEventListener("click", (event: MouseEvent) => {

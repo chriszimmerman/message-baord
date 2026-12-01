@@ -21,7 +21,12 @@
             <%= button_tag "Link", type: "button", data: { format: "link" } %>
           </div>
           <%= form.text_area :body, required: true, maxlength: 5_000, rows: 5,
-            data: { markdown_editor: true, character_counter: "post-character-count" } %>
+            data: { markdown_editor: true, markdown_preview: "post-content-preview",
+              character_counter: "post-character-count" } %>
+          <div class="post-preview">
+            <h3>Live preview</h3>
+            <div id="post-content-preview" class="post-body" aria-label="Formatted post preview"></div>
+          </div>
           <p>Use the toolbar or Markdown: **bold**, *italic*, __underline__, ~~strikethrough~~, and [link text](https://example.com).</p>
           <span id="post-character-count" aria-live="polite">0 / 5000</span>
         </div>
