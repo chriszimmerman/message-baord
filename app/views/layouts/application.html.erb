@@ -31,6 +31,9 @@
       <nav aria-label="Main navigation">
         <% if current_user %>
           <span><%= current_user.username %></span>
+          <% if current_user.admin? %>
+            <%= link_to "Manage topics", admin_topics_path %>
+          <% end %>
           <%= button_to "Log out", logout_path, method: :delete %>
         <% else %>
           <%= link_to "Log in", login_path %>

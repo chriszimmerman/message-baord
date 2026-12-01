@@ -18,6 +18,10 @@ bin/rails db:prepare
 
 `bin/dev` builds the TypeScript and Tailwind assets before starting Rails. Run `npm run typecheck` and `npm run build` to validate frontend changes.
 
+## Initial administrator
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the initial administrator with `bin/rails db:seed`. `ADMIN_USERNAME` is optional and defaults to `admin`. Passwords must be at least eight characters; provide the credentials through a secret store in deployed environments.
+
 ## Tests
 
 ```sh

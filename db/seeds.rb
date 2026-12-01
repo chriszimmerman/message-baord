@@ -7,3 +7,20 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+# Set ADMIN_EMAIL and ADMIN_PASSWORD to create or update the initial administrator.
+admin_email = ENV["ADMIN_EMAIL"].to_s.strip.downcase
+admin_password = ENV["ADMIN_PASSWORD"].to_s
+
+if admin_email.present? || admin_password.present?
+  raise "Set both ADMIN_EMAIL and ADMIN_PASSWORD to provision an administrator" if admin_email.blank? || admin_password.blank?
+
+  administrator = User.find_or_initialize_by(email: admin_email)
+  administrator.assign_attributes(
+    username: ENV.fetch("ADMIN_USERNAME", "admin"),
+    password: admin_password,
+    password_confirmation: admin_password,
+    admin: true
+  )
+  administrator.save!
+end

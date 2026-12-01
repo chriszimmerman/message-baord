@@ -1,0 +1,24 @@
+<main class="page-shell">
+  <h1>Manage topics</h1>
+  <h2>Create a topic</h2>
+  <%= render "shared/errors", record: @topic %>
+  <%= form_with model: @topic, url: admin_topics_path do |form| %>
+    <div class="field"><%= form.label :title %><%= form.text_field :title, required: true, minlength: 3, maxlength: 80 %></div>
+    <div class="field"><%= form.label :description %><%= form.text_area :description, maxlength: 500, rows: 3 %></div>
+    <%= form.submit "Create topic" %>
+  <% end %>
+
+  <h2>Existing topics</h2>
+  <% if @topics.any? %>
+    <% @topics.each do |topic| %>
+      <article class="card">
+        <h3><%= link_to topic.title, topic_path(topic) %></h3>
+        <p><%= topic.description %></p>
+        <%= button_to "Delete topic", admin_topic_path(topic), method: :delete,
+          form: { data: { turbo_confirm: "Delete this topic?" } } %>
+      </article>
+    <% end %>
+  <% else %>
+    <p>No topics yet.</p>
+  <% end %>
+</main>
