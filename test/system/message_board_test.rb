@@ -28,7 +28,8 @@ class MessageBoardTest < ApplicationSystemTestCase
     click_on "Log out"
     sign_in(User.find_by!(username: "board_member"))
     click_on "Introductions"
-    fill_in "Your post", with: "A post from a new member"
+    fill_in "Post title", with: "A member introduction"
+    fill_in "Post content", with: "A post from a new member"
     click_on "Publish post"
     assert_text "A post from a new member"
     fill_in "Your comment", with: "A friendly reply"

@@ -1,7 +1,7 @@
 <main class="page-shell">
   <p><%= link_to @topic.title, topic_path(@topic) %></p>
   <article class="card">
-    <h1>Post</h1>
+    <h1><%= @post.title %></h1>
     <%= simple_format(@post.body) %>
     <p>By <%= link_to @post.user.username, user_path(@post.user) %>
       <% if @post.user.banned? %>

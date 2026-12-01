@@ -10,15 +10,22 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
 
   test "signed-in users can publish posts and comments" do
     sign_in(@author)
-    post topic_posts_path(@topic), params: { post: { body: "A thoughtful post" } }
+    get topic_path(@topic)
+    assert_select "input[name='post[title]']"
+    assert_select "textarea[name='post[body]']"
+    post topic_posts_path(@topic), params: { post: { title: "A thoughtful title", body: "A thoughtful post" } }
 
     assert_redirected_to topic_post_path(@topic, Post.last)
     post = Post.last
     assert_equal @author, post.user
     follow_redirect!
+    assert_select "article.card h1", "A thoughtful title"
     assert_select "article.card", /A thoughtful post/
 
     sign_in(@commenter)
+    get topic_post_path(@topic, post)
+    assert_select "textarea[name='comment[body]']"
+    assert_select "input[name='comment[title]']", 0
     assert_difference("Comment.count", 1) do
       post topic_post_comments_path(@topic, post), params: { comment: { body: "A helpful reply" } }
     end
@@ -26,29 +33,33 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
   end
 
   test "topic post listings show linked titles alongside their authors" do
-    first_post = Post.create!(topic: @topic, user: @author, body: "A thoughtful post")
-    second_post = Post.create!(topic: @topic, user: @commenter, body: "Another thoughtful post")
+    first_post = Post.create!(topic: @topic, user: @author, title: "First topic", body: "A thoughtful post")
+    second_post = Post.create!(topic: @topic, user: @commenter, title: "Second topic", body: "Another thoughtful post")
 
     get topic_path(@topic)
 
     assert_response :success
     assert_select ".post-list > article.post-entry", 2
-    assert_select "article.post-entry h3 a[href=?]", topic_post_path(@topic, first_post), text: first_post.body
-    assert_select "article.post-entry h3 a[href=?]", topic_post_path(@topic, second_post), text: second_post.body
+    assert_select "article.post-entry h3 a[href=?]", topic_post_path(@topic, first_post), text: first_post.title
+    assert_select "article.post-entry h3 a[href=?]", topic_post_path(@topic, second_post), text: second_post.title
     assert_select "article.post-entry h3 a[href=?]", user_path(@author), text: @author.username
     assert_select "article.post-entry h3 a[href=?]", user_path(@commenter), text: @commenter.username
+
+    get user_path(@author)
+    assert_select "article.post-entry h3 a[href=?]", topic_post_path(@topic, first_post), text: first_post.title
+    assert_select "article.post-entry", /A thoughtful post/
   end
 
   test "visitors must sign in before creating content" do
     assert_no_difference("Post.count") do
-      post topic_posts_path(@topic), params: { post: { body: "Anonymous post" } }
+      post topic_posts_path(@topic), params: { post: { title: "Anonymous post", body: "Post content" } }
     end
 
     assert_redirected_to login_path
   end
 
   test "administrator bans preserve and label posts and profile status" do
-    post = Post.create!(topic: @topic, user: @author, body: "A post before the ban")
+    post = Post.create!(topic: @topic, user: @author, title: "Before the ban", body: "A post before the ban")
     sign_in(@admin)
 
     get admin_users_path
@@ -71,12 +82,12 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
   end
 
   test "banned users cannot publish posts or comments" do
-    existing_post = Post.create!(topic: @topic, user: @commenter, body: "Existing content")
+    existing_post = Post.create!(topic: @topic, user: @commenter, title: "Existing post", body: "Existing content")
     @author.ban!("Repeated harassment")
     sign_in(@author)
 
     assert_no_difference("Post.count") do
-      post topic_posts_path(@topic), params: { post: { body: "New post" } }
+      post topic_posts_path(@topic), params: { post: { title: "New post", body: "New post content" } }
     end
     assert_redirected_to user_path(@author)
 
@@ -103,7 +114,7 @@ class PostsAndModerationTest < ActionDispatch::IntegrationTest
   end
 
   test "topics containing posts cannot be deleted" do
-    Post.create!(topic: @topic, user: @author, body: "Keep this post")
+    Post.create!(topic: @topic, user: @author, title: "Keep this post", body: "Post content")
     sign_in(@admin)
 
     assert_no_difference("Topic.count") do
